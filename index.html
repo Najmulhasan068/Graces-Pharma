@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medicity Medical Center — Graces Pharma</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7f6;
+            color: #1f2937;
+            padding-bottom: 90px;
+        }
+
+        header {
+            background: #0f766e;
+            color: white;
+            padding: 18px 16px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        header p {
+            margin: 4px 0 0;
+            font-size: 0.85rem;
+            opacity: 0.92;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 16px auto;
+            padding: 0 12px;
+        }
+
+        .note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        input,
+        select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: white;
+        }
+
+        #search {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .info h3 {
+            margin: 0 0 4px;
+            font-size: 0.98rem;
+        }
+
+        .meta {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .price {
+            font-weight: 700;
+            color: #0f766e;
+            margin-top: 4px;
+            font-size: 0.92rem;
+        }
+
+        .btn {
+            background: #0f766e;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #115e59;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #0f766e;
+            border: 1px solid #0f766e;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #111827;
+            color: white;
+            padding: 12px 16px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .cart-bar button {
+            background: #25d366;
+            color: #052e16;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Medicity Medical Center</h1>
+        <p>By Graces Pharma • 130/535 Baker Gang Bazar, T.P. Nagar, Kanpur</p>
+    </header>
+
+    <div class="container">
+        <div class="note">
+            <strong>Note:</strong> Prescription (Schedule H) medicines ke liye WhatsApp par doctor prescription bhejna
+            zaroori hai.
+        </div>
+
+        <div class="controls">
+            <input type="text" id="search" placeholder="Search medicine name or company..." />
+            <select id="companyFilter">
+                <option value="">All Companies</option>
+            </select>
+        </div>
+
+        <div id="status" style="font-size:0.85rem; color:#64748b; margin-bottom:10px;">Loading stock...</div>
+        <div id="list"></div>
+
+        <div class="pagination">
+            <button class="btn btn-outline" id="prevBtn">Prev</button>
+            <span id="pageInfo" style="font-size:0.85rem;"></span>
+            <button class="btn btn-outline" id="nextBtn">Next</button>
+        </div>
+    </div>
+
+    <div class="cart-bar" id="cartBar">
+        <div id="cartText">0 items selected</div>
+        <button id="whatsappBtn">Order on WhatsApp</button>
+    </div>
+
+    <script>
+        // ====== APNA WHATSAPP NUMBER YAHAN BADAL DO ======
+        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1-UDs_UW9NsVvtPPUGfMpKu_LRkbTbWT0/export?format=csv&gid=185391311";
+        const WHATSAPP_NUMBER = "917007412869"; // e.g. 919876543210
+        // ================================================
+
+        let allItems = [];
+        let filtered = [];
+        let cart = {};
+        let page = 1;
+        const PER_PAGE = 40;
+
+        function parseCSV(text) {
+            const rows = [];
+            let row = [], val = '', inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i], next = text[i + 1];
+                if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
+                else if (c === '"') inQuotes = !inQuotes;
+                else if (c === ',' && !inQuotes) { row.push(val.trim()); val = ''; }
+                else if ((c === '\n' || c === '\r') && !inQuotes) {
+                    if (val || row.length) { row.push(val.trim()); rows.push(row); row = []; val = ''; }
+                } else val += c;
+            }
+            if (val || row.length) { row.push(val.trim()); rows.push(row); }
+            return rows;
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch(SHEET_CSV_URL);
+                const text = await res.text();
+                const rows = parseCSV(text);
+
+                // Raw stock_51.xls layout: row 0 = store name, row 1 = report date, row 2 = headers, row 3 = subheaders, row 4+ = data
+                allItems = rows.slice(4).map(r => ({
+                    Code: (r[0] || '').trim(),
+                    Product_Name: (r[1] || '').trim(),
+                    Unit: (r[2] || 'PCS').trim(),
+                    Current_Stock: parseFloat(r[3]) || 0,
+                    MRP: parseFloat(r[10]) || 0,
+                    Company: (r[13] || 'GENERAL').trim()
+                })).filter(item => item.Product_Name && item.Current_Stock > 0);
+
+                const companies = [...new Set(allItems.map(i => i.Company).filter(Boolean))].sort();
+                const sel = document.getElementById('companyFilter');
+                companies.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c; opt.textContent = c;
+                    sel.appendChild(opt);
+                });
+                applyFilter();
+            } catch (e) {
+                document.getElementById('status').textContent = "Data load nahi hua. Google Sheet public access check karo.";
+            }
+        }
+
+        function applyFilter() {
+            const q = document.getElementById('search').value.toLowerCase();
+            const comp = document.getElementById('companyFilter').value;
+            filtered = allItems.filter(item => {
+                const matchText = !q || item.Product_Name.toLowerCase().includes(q) || item.Company.toLowerCase().includes(q);
+                const matchComp = !comp || item.Company === comp;
+                return matchText && matchComp;
+            });
+            page = 1;
+            render();
+        }
+
+        function render() {
+            const list = document.getElementById('list');
+            list.innerHTML = '';
+            const start = (page - 1) * PER_PAGE;
+            const slice = filtered.slice(start, start + PER_PAGE);
+            const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+
+            document.getElementById('status').textContent = `Showing ${slice.length} of ${filtered.length} in-stock items`;
+            document.getElementById('pageInfo').textContent = `Page ${page} / ${totalPages}`;
+            document.getElementById('prevBtn').disabled = page <= 1;
+            document.getElementById('nextBtn').disabled = page >= totalPages;
+
+            slice.forEach(item => {
+                const key = item.Code || item.Product_Name;
+                const qty = cart[key]?.qty || 0;
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+        <div class="info">
+          <h3>${item.Product_Name}</h3>
+          <div class="meta">${item.Company} • ${item.Unit} • In Stock</div>
+          <div class="price">${item.MRP > 0 ? 'MRP ₹' + item.MRP.toFixed(2) : 'Price on request'}</div>
+        </div>
+        <button class="btn" onclick="addToCart('${key.replace(/'/g, "\\'")}')">
+          ${qty > 0 ? `Added (${qty})` : '+ Add'}
+        </button>
+      `;
+                list.appendChild(div);
+            });
+        }
+
+        function addToCart(key) {
+            const item = allItems.find(i => (i.Code || i.Product_Name) === key);
+            if (!item) return;
+            if (!cart[key]) cart[key] = { ...item, qty: 0 };
+            cart[key].qty += 1;
+            updateCartBar();
+            render();
+        }
+
+        function updateCartBar() {
+            const items = Object.values(cart);
+            const totalQty = items.reduce((s, i) => s + i.qty, 0);
+            const bar = document.getElementById('cartBar');
+            bar.style.display = totalQty > 0 ? 'flex' : 'none';
+            document.getElementById('cartText').textContent = `${totalQty} item(s) in order`;
+        }
+
+        document.getElementById('whatsappBtn').onclick = () => {
+            const items = Object.values(cart);
+            const lines = items.map((i, idx) => `${idx + 1}. ${i.Product_Name} (${i.Unit}) x ${i.qty}`);
+            const msg = `Hello Medicity Medical Center,%0AMujhe ye medicines order karni hain:%0A%0A${lines.join('%0A')}%0A%0A(Prescription needed for Schedule H items.)`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+        };
+
+        document.getElementById('search').oninput = applyFilter;
+        document.getElementById('companyFilter').onchange = applyFilter;
+        document.getElementById('prevBtn').onclick = () => { if (page > 1) { page--; render(); window.scrollTo(0, 0); } };
+        document.getElementById('nextBtn').onclick = () => {
+            if (page < Math.ceil(filtered.length / PER_PAGE)) { page++; render(); window.scrollTo(0, 0); }
+        };
+
+        loadData();
+    </script>
+</body>
+
+</html>
