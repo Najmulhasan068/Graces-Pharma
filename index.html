@@ -1,329 +1,407 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Medicity Medical Center — Graces Pharma</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicity Medical Center — Graces Pharma</title>
+  <style>
+    :root {
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --wa: #25d366;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 105px; }
 
-        body {
-            margin: 0;
-            background: #f4f7f6;
-            color: #1f2937;
-            padding-bottom: 90px;
-        }
+    /* Animated Header */
+    header {
+      background: linear-gradient(125deg, #0f766e, #0d9488, #134e4a);
+      background-size: 200% 200%;
+      animation: gradientShift 10s ease infinite, fadeDown 0.55s ease-out both;
+      color: #fff;
+      padding: 20px 16px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .header-inner { max-width: 920px; margin: 0 auto; }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    header p { margin: 4px 0 12px; font-size: 0.86rem; opacity: 0.92; }
+    .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      color: #fff; text-decoration: none; font-size: 0.8rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .pill:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.28); }
 
-        header {
-            background: #0f766e;
-            color: white;
-            padding: 18px 16px;
-        }
+    .container { max-width: 920px; margin: 16px auto; padding: 0 12px; }
+    .note {
+      background: #fffbeb; border-left: 4px solid #f59e0b;
+      padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px;
+      animation: fadeUp 0.45s ease-out both;
+    }
 
-        header h1 {
-            margin: 0;
-            font-size: 1.3rem;
-        }
+    .controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    input, select {
+      padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.94rem; background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    #search { flex: 1; min-width: 220px; }
 
-        header p {
-            margin: 4px 0 0;
-            font-size: 0.85rem;
-            opacity: 0.92;
-        }
+    /* Cards + Stagger */
+    .card {
+      background: var(--card); border-radius: 14px; padding: 13px 15px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(15, 23, 42, 0.04);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+      animation: fadeUp 0.35s ease-out both;
+      animation-delay: calc(min(var(--i, 0), 12) * 25ms);
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        .container {
-            max-width: 900px;
-            margin: 16px auto;
-            padding: 0 12px;
-        }
+    .info h3 { margin: 0 0 4px; font-size: 0.98rem; }
+    .meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge { background: #ccfbf1; color: #0f766e; font-weight: 700; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; }
+    .price { font-weight: 700; color: var(--teal); margin-top: 5px; font-size: 0.94rem; }
 
-        .note {
-            background: #fef3c7;
-            border-left: 4px solid #f59e0b;
-            padding: 10px 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            margin-bottom: 12px;
-        }
+    .btn {
+      background: var(--teal); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+    .btn:hover { background: var(--teal-dark); }
+    .btn:active { transform: scale(0.94); }
+    .btn-outline { background: #fff; color: var(--teal); border: 1px solid var(--teal); }
 
-        .controls {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-            flex-wrap: wrap;
-        }
+    /* Skeleton Shimmer */
+    .skeleton {
+      height: 76px; border-radius: 14px; margin-bottom: 10px;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
-        input,
-        select {
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            background: white;
-        }
+    .pagination { display: flex; justify-content: center; gap: 12px; align-items: center; margin-top: 18px; }
 
-        #search {
-            flex: 1;
-            min-width: 220px;
-        }
+    /* Floating Cart Bar & Drawer */
+    .cart-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translate(-50%, 140%);
+      width: min(900px, calc(100% - 24px));
+      background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.35);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 120;
+    }
+    .cart-bar.show { transform: translate(-50%, 0); }
+    .cart-bar.pulse { animation: barPulse 0.3s ease; }
+    @keyframes barPulse {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(-50%, 0) scale(1.02); }
+    }
+    .wa-btn {
+      background: var(--wa); color: #052e16; border: none; padding: 10px 15px;
+      border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 140;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; left: 0; right: 0; bottom: 0; max-height: 78vh;
+      background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px 24px;
+      transform: translateY(100%); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 150; overflow-y: auto;
+    }
+    .drawer.open { transform: translateY(0); }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #e2e8f0;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-weight: 700; cursor: pointer;
+    }
 
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        }
+    .top-btn {
+      position: fixed; right: 16px; bottom: 86px; width: 42px; height: 42px;
+      border-radius: 999px; border: none; background: #fff; color: var(--teal);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16); cursor: pointer;
+      font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 110;
+    }
+    .top-btn.show { opacity: 1; pointer-events: auto; }
+    .top-btn:hover { transform: translateY(-2px); }
 
-        .info h3 {
-            margin: 0 0 4px;
-            font-size: 0.98rem;
-        }
-
-        .meta {
-            font-size: 0.8rem;
-            color: #64748b;
-        }
-
-        .price {
-            font-weight: 700;
-            color: #0f766e;
-            margin-top: 4px;
-            font-size: 0.92rem;
-        }
-
-        .btn {
-            background: #0f766e;
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.85rem;
-            white-space: nowrap;
-        }
-
-        .btn:hover {
-            background: #115e59;
-        }
-
-        .btn-outline {
-            background: white;
-            color: #0f766e;
-            border: 1px solid #0f766e;
-        }
-
-        .pagination {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            align-items: center;
-            margin-top: 16px;
-        }
-
-        .cart-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #111827;
-            color: white;
-            padding: 12px 16px;
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 100;
-        }
-
-        .cart-bar button {
-            background: #25d366;
-            color: #052e16;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-    </style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
 </head>
-
 <body>
 
-    <header>
-        <h1>Medicity Medical Center</h1>
-        <p>By Graces Pharma • 130/535 Baker Gang Bazar, T.P. Nagar, Kanpur</p>
-    </header>
-
-    <div class="container">
-        <div class="note">
-            <strong>Note:</strong> Prescription (Schedule H) medicines ke liye WhatsApp par doctor prescription bhejna
-            zaroori hai.
-        </div>
-
-        <div class="controls">
-            <input type="text" id="search" placeholder="Search medicine name or company..." />
-            <select id="companyFilter">
-                <option value="">All Companies</option>
-            </select>
-        </div>
-
-        <div id="status" style="font-size:0.85rem; color:#64748b; margin-bottom:10px;">Loading stock...</div>
-        <div id="list"></div>
-
-        <div class="pagination">
-            <button class="btn btn-outline" id="prevBtn">Prev</button>
-            <span id="pageInfo" style="font-size:0.85rem;"></span>
-            <button class="btn btn-outline" id="nextBtn">Next</button>
-        </div>
+<header>
+  <div class="header-inner">
+    <h1>Medicity Medical Center</h1>
+    <p>By Graces Pharma • 130/535 Baker Gang Bazar, T.P. Nagar, Kanpur</p>
+    <div class="quick-actions">
+      <a class="pill" href="https://maps.google.com/?q=130/535+Baker+Gang+Bazar+T.P.+Nagar+Kanpur" target="_blank" rel="noopener">Maps</a>
+      <a class="pill" href="#list">Browse Stock</a>
+      <a class="pill" href="#note">Prescription Info</a>
     </div>
+  </div>
+</header>
 
-    <div class="cart-bar" id="cartBar">
-        <div id="cartText">0 items selected</div>
-        <button id="whatsappBtn">Order on WhatsApp</button>
-    </div>
+<div class="container">
+  <div class="note" id="note">
+    <strong>Note:</strong> Schedule H / prescription medicines ke liye WhatsApp par doctor prescription ki photo bhejna zaroori hai.
+  </div>
 
-    <script>
-        // ====== APNA WHATSAPP NUMBER YAHAN BADAL DO ======
-        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1-UDs_UW9NsVvtPPUGfMpKu_LRkbTbWT0/export?format=csv&gid=185391311";
-        const WHATSAPP_NUMBER = "917007412869"; // e.g. 919876543210
-        // ================================================
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search medicine name or company..." />
+    <select id="companyFilter"><option value="">All Companies</option></select>
+  </div>
 
-        let allItems = [];
-        let filtered = [];
-        let cart = {};
-        let page = 1;
-        const PER_PAGE = 40;
+  <div id="status" style="font-size:0.85rem; color:#64748b; margin-bottom:10px;">Loading stock...</div>
+  <div id="list">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </div>
 
-        function parseCSV(text) {
-            const rows = [];
-            let row = [], val = '', inQuotes = false;
-            for (let i = 0; i < text.length; i++) {
-                const c = text[i], next = text[i + 1];
-                if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
-                else if (c === '"') inQuotes = !inQuotes;
-                else if (c === ',' && !inQuotes) { row.push(val.trim()); val = ''; }
-                else if ((c === '\n' || c === '\r') && !inQuotes) {
-                    if (val || row.length) { row.push(val.trim()); rows.push(row); row = []; val = ''; }
-                } else val += c;
-            }
-            if (val || row.length) { row.push(val.trim()); rows.push(row); }
-            return rows;
-        }
+  <div class="pagination">
+    <button class="btn btn-outline" id="prevBtn">Prev</button>
+    <span id="pageInfo" style="font-size:0.85rem;"></span>
+    <button class="btn btn-outline" id="nextBtn">Next</button>
+  </div>
+</div>
 
-        async function loadData() {
-            try {
-                const res = await fetch(SHEET_CSV_URL);
-                const text = await res.text();
-                const rows = parseCSV(text);
+<button class="top-btn" id="topBtn" title="Back to top">↑</button>
 
-                // Raw stock_51.xls layout: row 0 = store name, row 1 = report date, row 2 = headers, row 3 = subheaders, row 4+ = data
-                allItems = rows.slice(4).map(r => ({
-                    Code: (r[0] || '').trim(),
-                    Product_Name: (r[1] || '').trim(),
-                    Unit: (r[2] || 'PCS').trim(),
-                    Current_Stock: parseFloat(r[3]) || 0,
-                    MRP: parseFloat(r[10]) || 0,
-                    Company: (r[13] || 'GENERAL').trim()
-                })).filter(item => item.Product_Name && item.Current_Stock > 0);
+<div class="cart-bar" id="cartBar">
+  <div id="cartText">0 items selected</div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-outline" id="openDrawerBtn" style="padding:9px 12px;">Review</button>
+    <button class="wa-btn" id="whatsappBtn">Order on WhatsApp</button>
+  </div>
+</div>
 
-                const companies = [...new Set(allItems.map(i => i.Company).filter(Boolean))].sort();
-                const sel = document.getElementById('companyFilter');
-                companies.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c; opt.textContent = c;
-                    sel.appendChild(opt);
-                });
-                applyFilter();
-            } catch (e) {
-                document.getElementById('status').textContent = "Data load nahi hua. Google Sheet public access check karo.";
-            }
-        }
+<div class="drawer-backdrop" id="backdrop"></div>
+<div class="drawer" id="drawer">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h3 style="margin:0;">Your Order List</h3>
+    <button class="btn btn-outline" id="closeDrawerBtn" style="padding:6px 12px;">Close</button>
+  </div>
+  <div id="drawerItems"></div>
+  <div id="drawerTotal" style="font-weight:700; margin:14px 0; font-size:1rem;"></div>
+  <button class="wa-btn" id="drawerWhatsappBtn" style="width:100%;">Send Order on WhatsApp</button>
+</div>
 
-        function applyFilter() {
-            const q = document.getElementById('search').value.toLowerCase();
-            const comp = document.getElementById('companyFilter').value;
-            filtered = allItems.filter(item => {
-                const matchText = !q || item.Product_Name.toLowerCase().includes(q) || item.Company.toLowerCase().includes(q);
-                const matchComp = !comp || item.Company === comp;
-                return matchText && matchComp;
-            });
-            page = 1;
-            render();
-        }
+<script>
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1-UDs_UW9NsVvtPPUGfMpKu_LRkbTbWT0/export?format=csv&gid=185391311";
+  const WHATSAPP_NUMBER = "91XXXXXXXXXX"; // e.g. 919876543210
 
-        function render() {
-            const list = document.getElementById('list');
-            list.innerHTML = '';
-            const start = (page - 1) * PER_PAGE;
-            const slice = filtered.slice(start, start + PER_PAGE);
-            const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  let allItems = [], filtered = [], cart = {}, page = 1;
+  const PER_PAGE = 40;
 
-            document.getElementById('status').textContent = `Showing ${slice.length} of ${filtered.length} in-stock items`;
-            document.getElementById('pageInfo').textContent = `Page ${page} / ${totalPages}`;
-            document.getElementById('prevBtn').disabled = page <= 1;
-            document.getElementById('nextBtn').disabled = page >= totalPages;
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], val = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i], next = text[i + 1];
+      if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
+      else if (c === '"') inQuotes = !inQuotes;
+      else if (c === ',' && !inQuotes) { row.push(val.trim()); val = ''; }
+      else if ((c === '\n' || c === '\r') && !inQuotes) {
+        if (val || row.length) { row.push(val.trim()); rows.push(row); row = []; val = ''; }
+      } else val += c;
+    }
+    if (val || row.length) { row.push(val.trim()); rows.push(row); }
+    return rows;
+  }
 
-            slice.forEach(item => {
-                const key = item.Code || item.Product_Name;
-                const qty = cart[key]?.qty || 0;
-                const div = document.createElement('div');
-                div.className = 'card';
-                div.innerHTML = `
-        <div class="info">
-          <h3>${item.Product_Name}</h3>
-          <div class="meta">${item.Company} • ${item.Unit} • In Stock</div>
-          <div class="price">${item.MRP > 0 ? 'MRP ₹' + item.MRP.toFixed(2) : 'Price on request'}</div>
+  async function loadData() {
+    try {
+      const res = await fetch(SHEET_CSV_URL);
+      const text = await res.text();
+      const rows = parseCSV(text);
+      allItems = rows.slice(4).map(r => ({
+        Code: (r[0] || '').trim(),
+        Product_Name: (r[1] || '').trim(),
+        Unit: (r[2] || 'PCS').trim(),
+        Current_Stock: parseFloat(r[3]) || 0,
+        MRP: parseFloat(r[10]) || 0,
+        Company: (r[13] || 'GENERAL').trim()
+      })).filter(i => i.Product_Name && i.Current_Stock > 0);
+
+      const companies = [...new Set(allItems.map(i => i.Company).filter(Boolean))].sort();
+      const sel = document.getElementById('companyFilter');
+      companies.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        sel.appendChild(opt);
+      });
+      applyFilter();
+    } catch {
+      document.getElementById('status').textContent = "Data load nahi hua. Google Sheet public access check karo.";
+      document.getElementById('list').innerHTML = '';
+    }
+  }
+
+  function applyFilter() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const comp = document.getElementById('companyFilter').value;
+    filtered = allItems.filter(i =>
+      (!q || i.Product_Name.toLowerCase().includes(q) || i.Company.toLowerCase().includes(q)) &&
+      (!comp || i.Company === comp)
+    );
+    page = 1;
+    render();
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    const start = (page - 1) * PER_PAGE;
+    const slice = filtered.slice(start, start + PER_PAGE);
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+
+    document.getElementById('status').textContent = `Showing ${slice.length} of ${filtered.length} in-stock items`;
+    document.getElementById('pageInfo').textContent = `Page ${page} / ${totalPages}`;
+    document.getElementById('prevBtn').disabled = page <= 1;
+    document.getElementById('nextBtn').disabled = page >= totalPages;
+
+    list.innerHTML = slice.map((item, idx) => {
+      const key = item.Code || item.Product_Name;
+      const qty = cart[key]?.qty || 0;
+      const safeKey = key.replace(/'/g, "\\'");
+      return `
+        <div class="card" style="--i:${idx}">
+          <div class="info">
+            <h3>${item.Product_Name}</h3>
+            <div class="meta">
+              <span>${item.Company}</span> • <span>${item.Unit}</span>
+              <span class="badge">In Stock</span>
+            </div>
+            <div class="price">${item.MRP > 0 ? 'MRP ₹' + item.MRP.toFixed(2) : 'Price on request'}</div>
+          </div>
+          <button class="btn" onclick="changeQty('${safeKey}', 1)">${qty > 0 ? `Added (${qty})` : '+ Add'}</button>
         </div>
-        <button class="btn" onclick="addToCart('${key.replace(/'/g, "\\'")}')">
-          ${qty > 0 ? `Added (${qty})` : '+ Add'}
-        </button>
       `;
-                list.appendChild(div);
-            });
-        }
+    }).join('');
+  }
 
-        function addToCart(key) {
-            const item = allItems.find(i => (i.Code || i.Product_Name) === key);
-            if (!item) return;
-            if (!cart[key]) cart[key] = { ...item, qty: 0 };
-            cart[key].qty += 1;
-            updateCartBar();
-            render();
-        }
+  function changeQty(key, delta) {
+    const item = allItems.find(i => (i.Code || i.Product_Name) === key);
+    if (!item) return;
+    const nextQty = (cart[key]?.qty || 0) + delta;
+    if (nextQty <= 0) delete cart[key];
+    else cart[key] = { ...item, qty: nextQty };
+    updateCartUI(true);
+    render();
+    renderDrawer();
+  }
 
-        function updateCartBar() {
-            const items = Object.values(cart);
-            const totalQty = items.reduce((s, i) => s + i.qty, 0);
-            const bar = document.getElementById('cartBar');
-            bar.style.display = totalQty > 0 ? 'flex' : 'none';
-            document.getElementById('cartText').textContent = `${totalQty} item(s) in order`;
-        }
+  function updateCartUI(pulse = false) {
+    const items = Object.values(cart);
+    const totalQty = items.reduce((s, i) => s + i.qty, 0);
+    const bar = document.getElementById('cartBar');
+    bar.classList.toggle('show', totalQty > 0);
+    if (pulse && totalQty > 0) {
+      bar.classList.remove('pulse');
+      void bar.offsetWidth;
+      bar.classList.add('pulse');
+    }
+    document.getElementById('cartText').textContent = `${totalQty} item(s) selected`;
+  }
 
-        document.getElementById('whatsappBtn').onclick = () => {
-            const items = Object.values(cart);
-            const lines = items.map((i, idx) => `${idx + 1}. ${i.Product_Name} (${i.Unit}) x ${i.qty}`);
-            const msg = `Hello Medicity Medical Center,%0AMujhe ye medicines order karni hain:%0A%0A${lines.join('%0A')}%0A%0A(Prescription needed for Schedule H items.)`;
-            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
-        };
+  function renderDrawer() {
+    const items = Object.values(cart);
+    const container = document.getElementById('drawerItems');
+    if (!items.length) {
+      container.innerHTML = '<p style="color:#64748b;">Cart khaali hai.</p>';
+      document.getElementById('drawerTotal').textContent = '';
+      return;
+    }
+    let estTotal = 0;
+    container.innerHTML = items.map(i => {
+      estTotal += (i.MRP || 0) * i.qty;
+      const key = (i.Code || i.Product_Name).replace(/'/g, "\\'");
+      return `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:600; font-size:0.92rem;">${i.Product_Name}</div>
+            <div style="font-size:0.78rem; color:#64748b;">${i.Unit} • MRP ₹${(i.MRP || 0).toFixed(2)}</div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQty('${key}', -1)">-</button>
+            <span style="min-width:20px; text-align:center; font-weight:700;">${i.qty}</span>
+            <button class="qty-btn" onclick="changeQty('${key}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('drawerTotal').textContent = `Estimated MRP Total: ₹${estTotal.toFixed(2)}`;
+  }
 
-        document.getElementById('search').oninput = applyFilter;
-        document.getElementById('companyFilter').onchange = applyFilter;
-        document.getElementById('prevBtn').onclick = () => { if (page > 1) { page--; render(); window.scrollTo(0, 0); } };
-        document.getElementById('nextBtn').onclick = () => {
-            if (page < Math.ceil(filtered.length / PER_PAGE)) { page++; render(); window.scrollTo(0, 0); }
-        };
+  function sendWhatsApp() {
+    const items = Object.values(cart);
+    if (!items.length) return;
+    const lines = items.map((i, idx) => `${idx + 1}. ${i.Product_Name} (${i.Unit}) x ${i.qty}`);
+    const msg = `Hello Medicity Medical Center,%0AMujhe ye medicines order karni hain:%0A%0A${lines.join('%0A')}%0A%0A(Prescription needed for Schedule H items.)`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+  }
 
-        loadData();
-    </script>
+  const toggleDrawer = open => {
+    renderDrawer();
+    document.getElementById('drawer').classList.toggle('open', open);
+    document.getElementById('backdrop').classList.toggle('open', open);
+  };
+
+  document.getElementById('openDrawerBtn').onclick = () => toggleDrawer(true);
+  document.getElementById('closeDrawerBtn').onclick = () => toggleDrawer(false);
+  document.getElementById('backdrop').onclick = () => toggleDrawer(false);
+  document.getElementById('whatsappBtn').onclick = sendWhatsApp;
+  document.getElementById('drawerWhatsappBtn').onclick = sendWhatsApp;
+  document.getElementById('search').oninput = applyFilter;
+  document.getElementById('companyFilter').onchange = applyFilter;
+  document.getElementById('prevBtn').onclick = () => { if (page > 1) { page--; render(); window.scrollTo(0, 0); } };
+  document.getElementById('nextBtn').onclick = () => {
+    if (page < Math.ceil(filtered.length / PER_PAGE)) { page++; render(); window.scrollTo(0, 0); }
+  };
+  document.getElementById('topBtn').onclick = () => window.scrollTo(0, 0);
+  window.addEventListener('scroll', () => {
+    document.getElementById('topBtn').classList.toggle('show', window.scrollY > 360);
+  });
+
+  loadData();
+</script>
 </body>
-
 </html>
