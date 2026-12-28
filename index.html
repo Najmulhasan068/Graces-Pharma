@@ -6,7 +6,7 @@
   <title>Medicity Medical Center — Graces Pharma (Kanpur)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f4f7f6; color: #1f2937; padding-bottom: 96px; }
+    body { margin: 0; background: #f4f7f6; color: #1f2937; padding-bottom: 100px; }
     header { background: #0f766e; color: white; padding: 18px 16px; }
     header h1 { margin: 0; font-size: 1.35rem; }
     header p { margin: 5px 0 0; font-size: 0.88rem; opacity: 0.94; }
@@ -18,13 +18,16 @@
     .panel-title { font-size: 0.82rem; font-weight: 700; color: #0f766e; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.03em; }
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
     input, select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: white; flex: 1; min-width: 180px; }
-    .pin-status { font-size: 0.82rem; margin-top: 8px; color: #475569; }
+    .pin-status { font-size: 0.82rem; margin-top: 6px; color: #475569; }
     .pin-ok { color: #0f766e; font-weight: 600; }
     .pin-warn { color: #b45309; font-weight: 600; }
     .card { background: white; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .info h3 { margin: 0 0 4px; font-size: 0.98rem; }
     .meta { font-size: 0.8rem; color: #64748b; }
-    .price { font-weight: 700; color: #0f766e; margin-top: 4px; font-size: 0.92rem; }
+    .price { margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .mrp-strike { color: #64748b; font-size: 0.82rem; text-decoration: line-through; }
+    .final-price { color: #0f766e; font-size: 1rem; font-weight: 700; }
+    .disc-badge { background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
     .btn { background: #0f766e; color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
     .btn:hover { background: #115e59; }
     .btn-outline { background: white; color: #0f766e; border: 1px solid #0f766e; }
@@ -37,11 +40,12 @@
 
 <header>
   <h1>Medicity Medical Center</h1>
-  <p>A Unit of Graces Pharma • 130/535 Baker Gang Bazar, T.P. Nagar, Kanpur – 208023</p>
-  <p>Call / WhatsApp: <strong id="headerPhone">+91-7007412869</strong></p>
+  <p>By Graces Pharma • 130/535 Baker Gang Bazar, T.P. Nagar, Kanpur – 208023</p>
+  <p>Call / WhatsApp: <strong id="headerPhone">+91-XXXXXXXXXX</strong></p>
   <div class="badge-row">
     <span class="badge">Stock Available in Kanpur</span>
-    <span class="badge">Live Inventory Sync</span>
+    <span class="badge">1mg-Style Savings</span>
+    <span class="badge">200m Free Delivery</span>
     <span class="badge">WhatsApp Order</span>
   </div>
 </header>
@@ -56,8 +60,10 @@
     <div class="controls">
       <input type="tel" id="custPhone" placeholder="Your Mobile Number (10 digits)" maxlength="10" inputmode="numeric" />
       <input type="text" id="custPin" placeholder="Kanpur Pincode (e.g. 208023)" maxlength="6" inputmode="numeric" />
+      <input type="number" id="custDistance" placeholder="Distance from shop (meters, e.g. 250)" min="0" step="50" inputmode="numeric" />
     </div>
     <div id="pinStatus" class="pin-status">Apna Kanpur pincode enter karein (208001–208030).</div>
+    <div id="deliveryStatus" class="pin-status">200m tak Free • 201–300m: ₹20 • 300m ke baad har extra 100m: +₹10</div>
   </div>
 
   <div class="panel">
@@ -86,9 +92,10 @@
 <script>
   // ====== APNI STORE DETAILS YAHAN DALO ======
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1-UDs_UW9NsVvtPPUGfMpKu_LRkbTbWT0/export?format=csv&gid=185391311";
-  const STORE_WHATSAPP = "917007412869"; // e.g. 919876543210
-  const STORE_DISPLAY_PHONE = "+91-7007412869"; // e.g. +91-9876543210
+  const STORE_WHATSAPP = "91XXXXXXXXXX";       // e.g. 919876543210
+  const STORE_DISPLAY_PHONE = "+91-XXXXXXXXXX"; // e.g. +91-9876543210
   const STORE_PINCODE = "208023";
+  const DEFAULT_1MG_DISCOUNT = 15; // Fallback % agar Sales_Price 0 ya MRP ke barabar ho
   // ============================================
 
   document.getElementById("headerPhone").textContent = STORE_DISPLAY_PHONE;
@@ -115,20 +122,62 @@
     return rows;
   }
 
+  function getDeliveryCharge(meters) {
+    const dist = parseFloat(meters) || 0;
+    if (dist <= 200) return 0;
+    if (dist <= 300) return 20;
+    const extraSteps = Math.ceil((dist - 300) / 100);
+    return 20 + extraSteps * 10;
+  }
+
+  function updateDeliveryStatus() {
+    const dist = parseFloat(document.getElementById('custDistance').value) || 0;
+    const charge = getDeliveryCharge(dist);
+    const el = document.getElementById('deliveryStatus');
+    if (dist <= 0) {
+      el.className = 'pin-status';
+      el.textContent = '200m tak Free • 201–300m: ₹20 • 300m ke baad har extra 100m: +₹10';
+    } else if (charge === 0) {
+      el.className = 'pin-status pin-ok';
+      el.textContent = `${dist}m distance — Free Delivery (₹0)`;
+    } else {
+      el.className = 'pin-status pin-ok';
+      el.textContent = `${dist}m distance — Delivery Charge: ₹${charge}`;
+    }
+    updateCartBar();
+  }
+
   async function loadData() {
     try {
       const res = await fetch(SHEET_CSV_URL);
       const text = await res.text();
       const rows = parseCSV(text);
 
-      allItems = rows.slice(4).map(r => ({
-        Code: (r[0] || '').trim(),
-        Product_Name: (r[1] || '').trim(),
-        Unit: (r[2] || 'PCS').trim(),
-        Current_Stock: parseFloat(r[3]) || 0,
-        MRP: parseFloat(r[10]) || 0,
-        Company: (r[13] || 'GENERAL').trim()
-      })).filter(item => item.Product_Name && item.Current_Stock > 0);
+      allItems = rows.slice(4).map(r => {
+        const mrp = parseFloat(r[10]) || 0;
+        const salesPrice = parseFloat(r[12]) || 0;
+        let finalPrice = mrp;
+        let discountPct = 0;
+
+        if (mrp > 0 && salesPrice > 0 && salesPrice < mrp) {
+          finalPrice = salesPrice;
+          discountPct = Math.round(((mrp - salesPrice) / mrp) * 100);
+        } else if (mrp > 0 && DEFAULT_1MG_DISCOUNT > 0) {
+          discountPct = DEFAULT_1MG_DISCOUNT;
+          finalPrice = +(mrp * (1 - discountPct / 100)).toFixed(2);
+        }
+
+        return {
+          Code: (r[0] || '').trim(),
+          Product_Name: (r[1] || '').trim(),
+          Unit: (r[2] || 'PCS').trim(),
+          Current_Stock: parseFloat(r[3]) || 0,
+          MRP: mrp,
+          finalPrice,
+          discountPct,
+          Company: (r[13] || 'GENERAL').trim()
+        };
+      }).filter(item => item.Product_Name && item.Current_Stock > 0);
 
       const companies = [...new Set(allItems.map(i => i.Company).filter(Boolean))].sort();
       const sel = document.getElementById('companyFilter');
@@ -195,13 +244,21 @@
     slice.forEach(item => {
       const key = item.Code || item.Product_Name;
       const qty = cart[key]?.qty || 0;
+      const priceHtml = item.MRP > 0
+        ? `
+          <span class="mrp-strike">MRP ₹${item.MRP.toFixed(2)}</span>
+          <span class="final-price">₹${item.finalPrice.toFixed(2)}</span>
+          ${item.discountPct > 0 ? `<span class="disc-badge">${item.discountPct}% OFF</span>` : ''}
+        `
+        : `<span class="meta">Price on request</span>`;
+
       const div = document.createElement('div');
       div.className = 'card';
       div.innerHTML = `
         <div class="info">
           <h3>${item.Product_Name}</h3>
           <div class="meta">${item.Company} • ${item.Unit} • In Stock (Kanpur)</div>
-          <div class="price">${item.MRP > 0 ? 'MRP ₹' + item.MRP.toFixed(2) : 'Price on request'}</div>
+          <div class="price">${priceHtml}</div>
         </div>
         <button class="btn" onclick="addToCart('${key.replace(/'/g, "\\'")}')">
           ${qty > 0 ? `Added (${qty})` : '+ Add'}
@@ -223,20 +280,40 @@
   function updateCartBar() {
     const items = Object.values(cart);
     const totalQty = items.reduce((s, i) => s + i.qty, 0);
+    const itemsTotal = items.reduce((s, i) => s + i.finalPrice * i.qty, 0);
+    const totalMrp = items.reduce((s, i) => s + (i.MRP || i.finalPrice) * i.qty, 0);
+    const saved = Math.max(0, totalMrp - itemsTotal);
+    const dist = parseFloat(document.getElementById('custDistance').value) || 0;
+    const delivery = getDeliveryCharge(dist);
+    const grandTotal = itemsTotal + delivery;
+
     const bar = document.getElementById('cartBar');
     bar.style.display = totalQty > 0 ? 'flex' : 'none';
-    document.getElementById('cartText').textContent = `${totalQty} item(s) selected`;
+    document.getElementById('cartText').textContent =
+      `${totalQty} item(s) • ₹${grandTotal.toFixed(2)} (Delivery: ₹${delivery} • Save ₹${saved.toFixed(2)})`;
   }
 
   document.getElementById('whatsappBtn').onclick = () => {
     const phone = document.getElementById('custPhone').value.replace(/\D/g, '');
     const pin = document.getElementById('custPin').value.replace(/\D/g, '');
+    const dist = parseFloat(document.getElementById('custDistance').value) || 0;
+    const delivery = getDeliveryCharge(dist);
+
     const items = Object.values(cart);
-    const lines = items.map((i, idx) => `${idx + 1}. ${i.Product_Name} (${i.Unit}) x ${i.qty}`);
+    const lines = items.map((i, idx) => {
+      const rate = i.finalPrice > 0 ? `₹${i.finalPrice.toFixed(2)}` : 'MRP';
+      return `${idx + 1}. ${i.Product_Name} (${i.Unit}) x ${i.qty} — ${rate}`;
+    });
+    const itemsTotal = items.reduce((s, i) => s + i.finalPrice * i.qty, 0);
+    const grandTotal = itemsTotal + delivery;
+
     const msg =
       `Hello Medicity Medical Center (Graces Pharma, Kanpur),%0A` +
       `Stock availability in Kanpur ke liye order:%0A%0A` +
       `${lines.join('%0A')}%0A%0A` +
+      `Items Total: ₹${itemsTotal.toFixed(2)}%0A` +
+      `Distance: ${dist > 0 ? dist + 'm' : 'Not provided'} | Delivery Charge: ₹${delivery}%0A` +
+      `Grand Total: ₹${grandTotal.toFixed(2)}%0A` +
       `Customer Mobile: ${phone || 'Not provided'}%0A` +
       `Pincode: ${pin || 'Not provided'}%0A` +
       `(Prescription needed for Schedule H items.)`;
@@ -247,6 +324,7 @@
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
   };
   document.getElementById('custPin').oninput = validatePin;
+  document.getElementById('custDistance').oninput = updateDeliveryStatus;
   document.getElementById('search').oninput = applyFilter;
   document.getElementById('companyFilter').onchange = applyFilter;
   document.getElementById('prevBtn').onclick = () => { if (page > 1) { page--; render(); window.scrollTo(0, 0); } };
